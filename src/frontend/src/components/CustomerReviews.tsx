@@ -1,7 +1,9 @@
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { Quote, Star } from "lucide-react";
-import { motion } from "motion/react";
+import { Button } from "@/components/ui/button";
+import { ChevronDown, ChevronUp, Quote, Star } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import { useState } from "react";
 
 const reviews = [
   {
@@ -76,7 +78,129 @@ const reviews = [
     initials: "AN",
     verified: true,
   },
+  {
+    id: 7,
+    name: "Meera Krishnan",
+    location: "Chennai",
+    rating: 5,
+    date: "4 days ago",
+    product: "Dried Figs",
+    review:
+      "The dried figs are absolutely divine — so soft and naturally sweet. Perfect for my morning oatmeal. I've already recommended NutriNest to all my friends and colleagues!",
+    initials: "MK",
+    verified: true,
+  },
+  {
+    id: 8,
+    name: "Rohit Sharma",
+    location: "Pune",
+    rating: 5,
+    date: "10 days ago",
+    product: "Almonds",
+    review:
+      "I'm a fitness trainer and I recommend NutriNest almonds to all my clients. Top-grade quality, great freshness and the vacuum-sealed packaging keeps them crisp for weeks!",
+    initials: "RS",
+    verified: true,
+  },
+  {
+    id: 9,
+    name: "Kavita Joshi",
+    location: "Delhi",
+    rating: 5,
+    date: "3 weeks ago",
+    product: "Hazelnuts",
+    review:
+      "Finally found a source for premium hazelnuts in India! These are perfect for making homemade Nutella and baking. The flavor is rich and authentic. Will order in bulk next time.",
+    initials: "KJ",
+    verified: true,
+  },
+  {
+    id: 10,
+    name: "Amit Verma",
+    location: "Hyderabad",
+    rating: 5,
+    date: "1 month ago",
+    product: "Cashews",
+    review:
+      "We use NutriNest cashews for our restaurant's mithai preparations. Consistently premium quality and the bulk pricing is very competitive. Our chef won't use any other brand now.",
+    initials: "AV",
+    verified: true,
+  },
+  {
+    id: 11,
+    name: "Divya Nair",
+    location: "Bangalore",
+    rating: 5,
+    date: "6 days ago",
+    product: "Dried Apricots",
+    review:
+      "The Turkish dried apricots are amazing — so plump, bright orange, and bursting with flavour. My kids love them as healthy snacks after school. Repeat buyer for sure!",
+    initials: "DN",
+    verified: true,
+  },
+  {
+    id: 12,
+    name: "Sanjay Kapoor",
+    location: "Mumbai",
+    rating: 4,
+    date: "5 weeks ago",
+    product: "Mixed Nuts",
+    review:
+      "Really good quality mixed nuts. The pack has a great balance of almonds, cashews, and pistachios. Delivery was prompt and well-packaged. Slight delay once, but the quality makes up for it.",
+    initials: "SK",
+    verified: true,
+  },
+  {
+    id: 13,
+    name: "Pooja Agarwal",
+    location: "Jaipur",
+    rating: 5,
+    date: "2 weeks ago",
+    product: "Pistachios",
+    review:
+      "NutriNest pistachios are the best I've had in India. Large, perfectly roasted, and so much more flavourful than store brands. The family finishes them within days — always ordering more!",
+    initials: "PA",
+    verified: true,
+  },
+  {
+    id: 14,
+    name: "Kiran Patel",
+    location: "Surat",
+    rating: 5,
+    date: "3 days ago",
+    product: "Walnuts",
+    review:
+      "Ordered California walnuts and the quality is exceptional. Very light color, crisp, and no bitterness at all. I use them for baking and salads — perfect every time. Will definitely reorder!",
+    initials: "KP",
+    verified: true,
+  },
+  {
+    id: 15,
+    name: "Neha Gupta",
+    location: "Noida",
+    rating: 5,
+    date: "1 week ago",
+    product: "Dates",
+    review:
+      "I was skeptical ordering dates online but NutriNest proved me wrong. They arrived perfectly fresh and moist, beautifully packed. Amazing for making healthy desserts. My new favourite store!",
+    initials: "NG",
+    verified: true,
+  },
+  {
+    id: 16,
+    name: "Rajesh Kumar",
+    location: "Lucknow",
+    rating: 5,
+    date: "2 months ago",
+    product: "Almonds",
+    review:
+      "Ordering from NutriNest for over a year now. The consistency in quality is what keeps me coming back. Mamra almonds are top quality — fresh, crunchy, and exactly as described. Highly recommended!",
+    initials: "RK",
+    verified: true,
+  },
 ];
+
+const INITIAL_VISIBLE = 8;
 
 function StarRating({ rating }: { rating: number }) {
   return (
@@ -96,8 +220,11 @@ function StarRating({ rating }: { rating: number }) {
 }
 
 export function CustomerReviews() {
-  const totalReviews = 2418;
+  const [showAll, setShowAll] = useState(false);
+  const totalReviews = 3247;
   const avgRating = 4.9;
+
+  const visibleReviews = showAll ? reviews : reviews.slice(0, INITIAL_VISIBLE);
 
   return (
     <section id="reviews" className="py-16 bg-muted/30">
@@ -159,13 +286,16 @@ export function CustomerReviews() {
 
         {/* Reviews grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {reviews.map((review, i) => (
+          {visibleReviews.map((review, i) => (
             <motion.div
               key={review.id}
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ delay: i * 0.08, duration: 0.45 }}
+              transition={{
+                delay: (i % INITIAL_VISIBLE) * 0.07,
+                duration: 0.45,
+              }}
               className="bg-card rounded-2xl border border-border p-6 shadow-card hover:shadow-card-hover transition-shadow duration-300 flex flex-col gap-4"
             >
               {/* Quote icon */}
@@ -213,6 +343,37 @@ export function CustomerReviews() {
             </motion.div>
           ))}
         </div>
+
+        {/* Show More / Show Less button */}
+        {reviews.length > INITIAL_VISIBLE && (
+          <AnimatePresence>
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.3 }}
+              className="mt-10 flex justify-center"
+            >
+              <Button
+                variant="outline"
+                size="lg"
+                onClick={() => setShowAll((prev) => !prev)}
+                className="gap-2 font-body font-semibold border-nutri-green/40 text-nutri-green hover:bg-nutri-green/10 hover:border-nutri-green transition-all duration-200"
+                data-ocid="reviews-show-more-btn"
+              >
+                {showAll ? (
+                  <>
+                    Show Less <ChevronUp className="w-4 h-4" />
+                  </>
+                ) : (
+                  <>
+                    Show All {reviews.length} Reviews{" "}
+                    <ChevronDown className="w-4 h-4" />
+                  </>
+                )}
+              </Button>
+            </motion.div>
+          </AnimatePresence>
+        )}
       </div>
     </section>
   );

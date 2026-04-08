@@ -1,0 +1,58 @@
+type TrackingUpdate = 
+ record {
+   message: text;
+   status: TrackingStatus;
+   timestamp: int;
+ };
+type TrackingStatus = 
+ variant {
+   cancelled;
+   confirmed;
+   delivered;
+   outForDelivery;
+   packed;
+   placed;
+   processing;
+   shipped;
+ };
+type PublicOrder = 
+ record {
+   address: text;
+   customerName: text;
+   email: text;
+   id: nat;
+   items: vec OrderItem;
+   paymentId: text;
+   phone: text;
+   status: TrackingStatus;
+   timestamp: int;
+   totalAmount: nat;
+   trackingUpdates: vec TrackingUpdate;
+ };
+type Product = 
+ record {
+   category: text;
+   description: text;
+   id: nat;
+   imageEmoji: text;
+   name: text;
+   pricePerKg: nat;
+   unit: text;
+ };
+type OrderItem = 
+ record {
+   price: nat;
+   productName: text;
+   quantity: nat;
+ };
+service : {
+  getAllOrders: () -> (vec PublicOrder) query;
+  getOrder: (orderId: nat) -> (opt PublicOrder) query;
+  getProducts: () -> (vec Product) query;
+  getStatusText: (status: TrackingStatus) -> (text) query;
+  placeOrder: (customerName: text, address: text, phone: text, email: 
+   text, items: vec OrderItem, totalAmount: nat, paymentId: text) -> (
+   nat);
+  updateOrderStatus: (orderId: nat, newStatus: TrackingStatus, message:
+   text) -> (bool);
+}

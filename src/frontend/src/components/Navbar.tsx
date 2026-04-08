@@ -1,16 +1,19 @@
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/context/CartContext";
-import { Leaf, Menu, ShoppingCart, X } from "lucide-react";
+import { Leaf, MapPin, Menu, ShoppingCart, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 
-export function Navbar() {
+interface NavbarProps {
+  onNavigateToTracking: () => void;
+}
+
+export function Navbar({ onNavigateToTracking }: NavbarProps) {
   const { totalItems, setIsCartOpen } = useCart();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const navLinks = [
     { label: "Home", href: "#home" },
-    { label: "Offers", href: "#offers" },
     { label: "Shop", href: "#shop" },
     { label: "Reviews", href: "#reviews" },
     { label: "About", href: "#about" },
@@ -46,16 +49,22 @@ export function Navbar() {
               <a
                 key={link.label}
                 href={link.href}
-                className={`text-sm font-medium transition-colors font-body ${
-                  link.label === "Offers"
-                    ? "text-red-500 hover:text-red-600 font-semibold"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
+                className="text-sm font-medium transition-colors font-body text-muted-foreground hover:text-foreground"
                 data-ocid="nav.link"
               >
-                {link.label === "Offers" ? `🔥 ${link.label}` : link.label}
+                {link.label}
               </a>
             ))}
+            {/* Track Order */}
+            <button
+              type="button"
+              onClick={onNavigateToTracking}
+              className="flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-primary/80 transition-colors font-body border border-primary/30 rounded-full px-3 py-1 hover:bg-primary/5"
+              data-ocid="nav.track_order.button"
+            >
+              <MapPin className="w-3.5 h-3.5" />
+              Track Order
+            </button>
           </nav>
 
           {/* Cart */}
@@ -71,7 +80,7 @@ export function Navbar() {
               <ShoppingCart className="w-5 h-5" />
               {totalItems > 0 && (
                 <span className="absolute -top-1 -right-1 w-5 h-5 bg-nutri-green text-white text-[10px] font-bold rounded-full flex items-center justify-center">
-                  {totalItems % 1 === 0 ? Math.round(totalItems) : totalItems}
+                  {Math.round(totalItems)}
                 </span>
               )}
             </Button>
@@ -109,17 +118,26 @@ export function Navbar() {
                 <a
                   key={link.label}
                   href={link.href}
-                  className={`px-3 py-2 text-sm font-medium hover:bg-muted rounded-md transition-colors font-body ${
-                    link.label === "Offers"
-                      ? "text-red-500 font-semibold"
-                      : "text-foreground"
-                  }`}
+                  className="px-3 py-2 text-sm font-medium hover:bg-muted rounded-md transition-colors font-body text-foreground"
                   onClick={() => setMobileOpen(false)}
                   data-ocid="nav.link"
                 >
-                  {link.label === "Offers" ? `🔥 ${link.label}` : link.label}
+                  {link.label}
                 </a>
               ))}
+              {/* Track Order mobile */}
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  onNavigateToTracking();
+                }}
+                className="flex items-center gap-2 px-3 py-2 text-sm font-semibold text-primary hover:bg-primary/5 rounded-md transition-colors font-body text-left"
+                data-ocid="nav.track_order_mobile.button"
+              >
+                <MapPin className="w-4 h-4" />
+                Track Order
+              </button>
             </nav>
           </motion.div>
         )}

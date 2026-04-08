@@ -8,31 +8,70 @@
 
 import { IDL } from '@icp-sdk/core/candid';
 
+export const TrackingStatus = IDL.Variant({
+  'shipped' : IDL.Null,
+  'cancelled' : IDL.Null,
+  'outForDelivery' : IDL.Null,
+  'placed' : IDL.Null,
+  'delivered' : IDL.Null,
+  'confirmed' : IDL.Null,
+  'processing' : IDL.Null,
+  'packed' : IDL.Null,
+});
 export const OrderItem = IDL.Record({
   'productName' : IDL.Text,
   'quantity' : IDL.Nat,
   'price' : IDL.Nat,
 });
-export const Order = IDL.Record({
+export const TrackingUpdate = IDL.Record({
+  'status' : TrackingStatus,
+  'message' : IDL.Text,
+  'timestamp' : IDL.Int,
+});
+export const PublicOrder = IDL.Record({
+  'id' : IDL.Nat,
   'customerName' : IDL.Text,
+  'status' : TrackingStatus,
+  'email' : IDL.Text,
+  'totalAmount' : IDL.Nat,
   'address' : IDL.Text,
+  'paymentId' : IDL.Text,
   'timestamp' : IDL.Int,
   'phone' : IDL.Text,
   'items' : IDL.Vec(OrderItem),
+  'trackingUpdates' : IDL.Vec(TrackingUpdate),
 });
 export const Product = IDL.Record({
+  'id' : IDL.Nat,
   'name' : IDL.Text,
   'unit' : IDL.Text,
   'pricePerKg' : IDL.Nat,
   'description' : IDL.Text,
+  'imageEmoji' : IDL.Text,
+  'category' : IDL.Text,
 });
 
 export const idlService = IDL.Service({
-  'getAllOrders' : IDL.Func([], [IDL.Vec(Order)], ['query']),
+  'getAllOrders' : IDL.Func([], [IDL.Vec(PublicOrder)], ['query']),
+  'getOrder' : IDL.Func([IDL.Nat], [IDL.Opt(PublicOrder)], ['query']),
   'getProducts' : IDL.Func([], [IDL.Vec(Product)], ['query']),
+  'getStatusText' : IDL.Func([TrackingStatus], [IDL.Text], ['query']),
   'placeOrder' : IDL.Func(
-      [IDL.Text, IDL.Text, IDL.Text, IDL.Vec(OrderItem)],
+      [
+        IDL.Text,
+        IDL.Text,
+        IDL.Text,
+        IDL.Text,
+        IDL.Vec(OrderItem),
+        IDL.Nat,
+        IDL.Text,
+      ],
+      [IDL.Nat],
       [],
+    ),
+  'updateOrderStatus' : IDL.Func(
+      [IDL.Nat, TrackingStatus, IDL.Text],
+      [IDL.Bool],
       [],
     ),
 });
@@ -40,31 +79,70 @@ export const idlService = IDL.Service({
 export const idlInitArgs = [];
 
 export const idlFactory = ({ IDL }) => {
+  const TrackingStatus = IDL.Variant({
+    'shipped' : IDL.Null,
+    'cancelled' : IDL.Null,
+    'outForDelivery' : IDL.Null,
+    'placed' : IDL.Null,
+    'delivered' : IDL.Null,
+    'confirmed' : IDL.Null,
+    'processing' : IDL.Null,
+    'packed' : IDL.Null,
+  });
   const OrderItem = IDL.Record({
     'productName' : IDL.Text,
     'quantity' : IDL.Nat,
     'price' : IDL.Nat,
   });
-  const Order = IDL.Record({
+  const TrackingUpdate = IDL.Record({
+    'status' : TrackingStatus,
+    'message' : IDL.Text,
+    'timestamp' : IDL.Int,
+  });
+  const PublicOrder = IDL.Record({
+    'id' : IDL.Nat,
     'customerName' : IDL.Text,
+    'status' : TrackingStatus,
+    'email' : IDL.Text,
+    'totalAmount' : IDL.Nat,
     'address' : IDL.Text,
+    'paymentId' : IDL.Text,
     'timestamp' : IDL.Int,
     'phone' : IDL.Text,
     'items' : IDL.Vec(OrderItem),
+    'trackingUpdates' : IDL.Vec(TrackingUpdate),
   });
   const Product = IDL.Record({
+    'id' : IDL.Nat,
     'name' : IDL.Text,
     'unit' : IDL.Text,
     'pricePerKg' : IDL.Nat,
     'description' : IDL.Text,
+    'imageEmoji' : IDL.Text,
+    'category' : IDL.Text,
   });
   
   return IDL.Service({
-    'getAllOrders' : IDL.Func([], [IDL.Vec(Order)], ['query']),
+    'getAllOrders' : IDL.Func([], [IDL.Vec(PublicOrder)], ['query']),
+    'getOrder' : IDL.Func([IDL.Nat], [IDL.Opt(PublicOrder)], ['query']),
     'getProducts' : IDL.Func([], [IDL.Vec(Product)], ['query']),
+    'getStatusText' : IDL.Func([TrackingStatus], [IDL.Text], ['query']),
     'placeOrder' : IDL.Func(
-        [IDL.Text, IDL.Text, IDL.Text, IDL.Vec(OrderItem)],
+        [
+          IDL.Text,
+          IDL.Text,
+          IDL.Text,
+          IDL.Text,
+          IDL.Vec(OrderItem),
+          IDL.Nat,
+          IDL.Text,
+        ],
+        [IDL.Nat],
         [],
+      ),
+    'updateOrderStatus' : IDL.Func(
+        [IDL.Nat, TrackingStatus, IDL.Text],
+        [IDL.Bool],
         [],
       ),
   });

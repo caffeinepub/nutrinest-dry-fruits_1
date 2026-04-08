@@ -34,7 +34,7 @@ export function Footer() {
               href="https://wa.me/917404254941"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#25D366] hover:bg-[#20b858] text-white text-sm font-semibold font-body transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-green-500 hover:bg-green-600 text-white text-sm font-semibold font-body transition-colors"
               data-ocid="footer.whatsapp.button"
             >
               <SiWhatsapp className="w-4 h-4" />

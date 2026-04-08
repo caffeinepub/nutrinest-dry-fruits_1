@@ -10,31 +10,56 @@ import type { ActorMethod } from '@icp-sdk/core/agent';
 import type { IDL } from '@icp-sdk/core/candid';
 import type { Principal } from '@icp-sdk/core/principal';
 
-export interface Order {
-  'customerName' : string,
-  'address' : string,
-  'timestamp' : bigint,
-  'phone' : string,
-  'items' : Array<OrderItem>,
-}
 export interface OrderItem {
   'productName' : string,
   'quantity' : bigint,
   'price' : bigint,
 }
 export interface Product {
+  'id' : bigint,
   'name' : string,
   'unit' : string,
   'pricePerKg' : bigint,
   'description' : string,
+  'imageEmoji' : string,
+  'category' : string,
+}
+export interface PublicOrder {
+  'id' : bigint,
+  'customerName' : string,
+  'status' : TrackingStatus,
+  'email' : string,
+  'totalAmount' : bigint,
+  'address' : string,
+  'paymentId' : string,
+  'timestamp' : bigint,
+  'phone' : string,
+  'items' : Array<OrderItem>,
+  'trackingUpdates' : Array<TrackingUpdate>,
+}
+export type TrackingStatus = { 'shipped' : null } |
+  { 'cancelled' : null } |
+  { 'outForDelivery' : null } |
+  { 'placed' : null } |
+  { 'delivered' : null } |
+  { 'confirmed' : null } |
+  { 'processing' : null } |
+  { 'packed' : null };
+export interface TrackingUpdate {
+  'status' : TrackingStatus,
+  'message' : string,
+  'timestamp' : bigint,
 }
 export interface _SERVICE {
-  'getAllOrders' : ActorMethod<[], Array<Order>>,
+  'getAllOrders' : ActorMethod<[], Array<PublicOrder>>,
+  'getOrder' : ActorMethod<[bigint], [] | [PublicOrder]>,
   'getProducts' : ActorMethod<[], Array<Product>>,
+  'getStatusText' : ActorMethod<[TrackingStatus], string>,
   'placeOrder' : ActorMethod<
-    [string, string, string, Array<OrderItem>],
-    undefined
+    [string, string, string, string, Array<OrderItem>, bigint, string],
+    bigint
   >,
+  'updateOrderStatus' : ActorMethod<[bigint, TrackingStatus, string], boolean>,
 }
 export declare const idlService: IDL.ServiceClass;
 export declare const idlInitArgs: IDL.Type[];

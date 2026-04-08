@@ -1,56 +1,57 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect } from "react";
-import type { backendInterface } from "../backend";
-import { createActorWithConfig } from "../config";
-import { useInternetIdentity } from "./useInternetIdentity";
+import { useEffect, useState } from "react";
+import { type Backend, ExternalBlob, createActor } from "../backend";
 
-const ACTOR_QUERY_KEY = "actor";
-export function useActor() {
-  const { identity } = useInternetIdentity();
-  const queryClient = useQueryClient();
-  const actorQuery = useQuery<backendInterface>({
-    queryKey: [ACTOR_QUERY_KEY, identity?.getPrincipal().toString()],
-    queryFn: async () => {
-      const isAuthenticated = !!identity;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type AnyBackend = Backend & Record<string, (...args: any[]) => Promise<any>>;
 
-      if (!isAuthenticated) {
-        // Return anonymous actor if not authenticated
-        return await createActorWithConfig();
-      }
+interface UseActorResult {
+  actor: AnyBackend | null;
+  isFetching: boolean;
+}
 
-      const actorOptions = {
-        agentOptions: {
-          identity,
-        },
-      };
+const CANISTER_ID =
+  (import.meta as { env?: Record<string, string> }).env
+    ?.VITE_CANISTER_ID_BACKEND ?? "";
 
-      const actor = await createActorWithConfig(actorOptions);
-      return actor;
-    },
-    // Only refetch when identity changes
-    staleTime: Number.POSITIVE_INFINITY,
-    // This will cause the actor to be recreated when the identity changes
-    enabled: true,
-  });
+let cachedActor: AnyBackend | null = null;
 
-  // When the actor changes, invalidate dependent queries
+async function noopUpload(_file: ExternalBlob): Promise<Uint8Array> {
+  return new Uint8Array();
+}
+
+async function noopDownload(_data: Uint8Array): Promise<ExternalBlob> {
+  return ExternalBlob.fromURL("");
+}
+
+export function useActor(): UseActorResult {
+  const [actor, setActor] = useState<AnyBackend | null>(cachedActor);
+  const [isFetching, setIsFetching] = useState(!cachedActor);
+
   useEffect(() => {
-    if (actorQuery.data) {
-      queryClient.invalidateQueries({
-        predicate: (query) => {
-          return !query.queryKey.includes(ACTOR_QUERY_KEY);
-        },
-      });
-      queryClient.refetchQueries({
-        predicate: (query) => {
-          return !query.queryKey.includes(ACTOR_QUERY_KEY);
-        },
-      });
+    if (cachedActor) {
+      setActor(cachedActor);
+      setIsFetching(false);
+      return;
     }
-  }, [actorQuery.data, queryClient]);
 
-  return {
-    actor: actorQuery.data || null,
-    isFetching: actorQuery.isFetching,
-  };
+    const init = async () => {
+      try {
+        const instance = createActor(
+          CANISTER_ID,
+          noopUpload,
+          noopDownload,
+        ) as AnyBackend;
+        cachedActor = instance;
+        setActor(instance);
+      } catch (err) {
+        console.error("Failed to create actor:", err);
+      } finally {
+        setIsFetching(false);
+      }
+    };
+
+    init();
+  }, []);
+
+  return { actor, isFetching };
 }

@@ -89,43 +89,85 @@ export class ExternalBlob {
         return this;
     }
 }
-export interface Order {
-    customerName: string;
-    address: string;
-    timestamp: bigint;
-    phone: string;
-    items: Array<OrderItem>;
-}
-export interface Product {
-    name: string;
-    unit: string;
-    pricePerKg: bigint;
-    description: string;
-}
 export interface OrderItem {
     productName: string;
     quantity: bigint;
     price: bigint;
 }
-export interface backendInterface {
-    getAllOrders(): Promise<Array<Order>>;
-    getProducts(): Promise<Array<Product>>;
-    placeOrder(customerName: string, address: string, phone: string, items: Array<OrderItem>): Promise<void>;
+export interface TrackingUpdate {
+    status: TrackingStatus;
+    message: string;
+    timestamp: bigint;
 }
+export interface PublicOrder {
+    id: bigint;
+    customerName: string;
+    status: TrackingStatus;
+    email: string;
+    totalAmount: bigint;
+    address: string;
+    paymentId: string;
+    timestamp: bigint;
+    phone: string;
+    items: Array<OrderItem>;
+    trackingUpdates: Array<TrackingUpdate>;
+}
+export interface Product {
+    id: bigint;
+    name: string;
+    unit: string;
+    pricePerKg: bigint;
+    description: string;
+    imageEmoji: string;
+    category: string;
+}
+export enum TrackingStatus {
+    shipped = "shipped",
+    cancelled = "cancelled",
+    outForDelivery = "outForDelivery",
+    placed = "placed",
+    delivered = "delivered",
+    confirmed = "confirmed",
+    processing = "processing",
+    packed = "packed"
+}
+export interface backendInterface {
+    getAllOrders(): Promise<Array<PublicOrder>>;
+    getOrder(orderId: bigint): Promise<PublicOrder | null>;
+    getProducts(): Promise<Array<Product>>;
+    getStatusText(status: TrackingStatus): Promise<string>;
+    placeOrder(customerName: string, address: string, phone: string, email: string, items: Array<OrderItem>, totalAmount: bigint, paymentId: string): Promise<bigint>;
+    updateOrderStatus(orderId: bigint, newStatus: TrackingStatus, message: string): Promise<boolean>;
+}
+import type { OrderItem as _OrderItem, PublicOrder as _PublicOrder, TrackingStatus as _TrackingStatus, TrackingUpdate as _TrackingUpdate } from "./declarations/backend.did.d.ts";
 export class Backend implements backendInterface {
     constructor(private actor: ActorSubclass<_SERVICE>, private _uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, private _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, private processError?: (error: unknown) => never){}
-    async getAllOrders(): Promise<Array<Order>> {
+    async getAllOrders(): Promise<Array<PublicOrder>> {
         if (this.processError) {
             try {
                 const result = await this.actor.getAllOrders();
-                return result;
+                return from_candid_vec_n1(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
             const result = await this.actor.getAllOrders();
-            return result;
+            return from_candid_vec_n1(this._uploadFile, this._downloadFile, result);
+        }
+    }
+    async getOrder(arg0: bigint): Promise<PublicOrder | null> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getOrder(arg0);
+                return from_candid_opt_n9(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getOrder(arg0);
+            return from_candid_opt_n9(this._uploadFile, this._downloadFile, result);
         }
     }
     async getProducts(): Promise<Array<Product>> {
@@ -142,20 +184,177 @@ export class Backend implements backendInterface {
             return result;
         }
     }
-    async placeOrder(arg0: string, arg1: string, arg2: string, arg3: Array<OrderItem>): Promise<void> {
+    async getStatusText(arg0: TrackingStatus): Promise<string> {
         if (this.processError) {
             try {
-                const result = await this.actor.placeOrder(arg0, arg1, arg2, arg3);
+                const result = await this.actor.getStatusText(to_candid_TrackingStatus_n10(this._uploadFile, this._downloadFile, arg0));
                 return result;
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
-            const result = await this.actor.placeOrder(arg0, arg1, arg2, arg3);
+            const result = await this.actor.getStatusText(to_candid_TrackingStatus_n10(this._uploadFile, this._downloadFile, arg0));
             return result;
         }
     }
+    async placeOrder(arg0: string, arg1: string, arg2: string, arg3: string, arg4: Array<OrderItem>, arg5: bigint, arg6: string): Promise<bigint> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.placeOrder(arg0, arg1, arg2, arg3, arg4, arg5, arg6);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.placeOrder(arg0, arg1, arg2, arg3, arg4, arg5, arg6);
+            return result;
+        }
+    }
+    async updateOrderStatus(arg0: bigint, arg1: TrackingStatus, arg2: string): Promise<boolean> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.updateOrderStatus(arg0, to_candid_TrackingStatus_n10(this._uploadFile, this._downloadFile, arg1), arg2);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.updateOrderStatus(arg0, to_candid_TrackingStatus_n10(this._uploadFile, this._downloadFile, arg1), arg2);
+            return result;
+        }
+    }
+}
+function from_candid_PublicOrder_n2(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _PublicOrder): PublicOrder {
+    return from_candid_record_n3(_uploadFile, _downloadFile, value);
+}
+function from_candid_TrackingStatus_n4(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _TrackingStatus): TrackingStatus {
+    return from_candid_variant_n5(_uploadFile, _downloadFile, value);
+}
+function from_candid_TrackingUpdate_n7(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _TrackingUpdate): TrackingUpdate {
+    return from_candid_record_n8(_uploadFile, _downloadFile, value);
+}
+function from_candid_opt_n9(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [_PublicOrder]): PublicOrder | null {
+    return value.length === 0 ? null : from_candid_PublicOrder_n2(_uploadFile, _downloadFile, value[0]);
+}
+function from_candid_record_n3(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+    id: bigint;
+    customerName: string;
+    status: _TrackingStatus;
+    email: string;
+    totalAmount: bigint;
+    address: string;
+    paymentId: string;
+    timestamp: bigint;
+    phone: string;
+    items: Array<_OrderItem>;
+    trackingUpdates: Array<_TrackingUpdate>;
+}): {
+    id: bigint;
+    customerName: string;
+    status: TrackingStatus;
+    email: string;
+    totalAmount: bigint;
+    address: string;
+    paymentId: string;
+    timestamp: bigint;
+    phone: string;
+    items: Array<OrderItem>;
+    trackingUpdates: Array<TrackingUpdate>;
+} {
+    return {
+        id: value.id,
+        customerName: value.customerName,
+        status: from_candid_TrackingStatus_n4(_uploadFile, _downloadFile, value.status),
+        email: value.email,
+        totalAmount: value.totalAmount,
+        address: value.address,
+        paymentId: value.paymentId,
+        timestamp: value.timestamp,
+        phone: value.phone,
+        items: value.items,
+        trackingUpdates: from_candid_vec_n6(_uploadFile, _downloadFile, value.trackingUpdates)
+    };
+}
+function from_candid_record_n8(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+    status: _TrackingStatus;
+    message: string;
+    timestamp: bigint;
+}): {
+    status: TrackingStatus;
+    message: string;
+    timestamp: bigint;
+} {
+    return {
+        status: from_candid_TrackingStatus_n4(_uploadFile, _downloadFile, value.status),
+        message: value.message,
+        timestamp: value.timestamp
+    };
+}
+function from_candid_variant_n5(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+    shipped: null;
+} | {
+    cancelled: null;
+} | {
+    outForDelivery: null;
+} | {
+    placed: null;
+} | {
+    delivered: null;
+} | {
+    confirmed: null;
+} | {
+    processing: null;
+} | {
+    packed: null;
+}): TrackingStatus {
+    return "shipped" in value ? TrackingStatus.shipped : "cancelled" in value ? TrackingStatus.cancelled : "outForDelivery" in value ? TrackingStatus.outForDelivery : "placed" in value ? TrackingStatus.placed : "delivered" in value ? TrackingStatus.delivered : "confirmed" in value ? TrackingStatus.confirmed : "processing" in value ? TrackingStatus.processing : "packed" in value ? TrackingStatus.packed : value;
+}
+function from_candid_vec_n1(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Array<_PublicOrder>): Array<PublicOrder> {
+    return value.map((x)=>from_candid_PublicOrder_n2(_uploadFile, _downloadFile, x));
+}
+function from_candid_vec_n6(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Array<_TrackingUpdate>): Array<TrackingUpdate> {
+    return value.map((x)=>from_candid_TrackingUpdate_n7(_uploadFile, _downloadFile, x));
+}
+function to_candid_TrackingStatus_n10(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: TrackingStatus): _TrackingStatus {
+    return to_candid_variant_n11(_uploadFile, _downloadFile, value);
+}
+function to_candid_variant_n11(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: TrackingStatus): {
+    shipped: null;
+} | {
+    cancelled: null;
+} | {
+    outForDelivery: null;
+} | {
+    placed: null;
+} | {
+    delivered: null;
+} | {
+    confirmed: null;
+} | {
+    processing: null;
+} | {
+    packed: null;
+} {
+    return value == TrackingStatus.shipped ? {
+        shipped: null
+    } : value == TrackingStatus.cancelled ? {
+        cancelled: null
+    } : value == TrackingStatus.outForDelivery ? {
+        outForDelivery: null
+    } : value == TrackingStatus.placed ? {
+        placed: null
+    } : value == TrackingStatus.delivered ? {
+        delivered: null
+    } : value == TrackingStatus.confirmed ? {
+        confirmed: null
+    } : value == TrackingStatus.processing ? {
+        processing: null
+    } : value == TrackingStatus.packed ? {
+        packed: null
+    } : value;
 }
 export interface CreateActorOptions {
     agent?: Agent;
